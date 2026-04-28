@@ -1,0 +1,107 @@
+#!/bin/bash
+set -e
+
+# Ensure script runs as root
+if [[ $EUID -ne 0 ]]; then
+   echo "❌ This script must be run as root (use sudo)"
+   exit 1
+fi
+
+echo "🔄 Updating system packages..."
+yum update -y
+
+echo "📦 Installing Apache (httpd)..."
+yum install httpd -y
+
+echo "🎨 Creating modern index page..."
+cat << 'HTML_EOF' > /var/www/html/index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infolab Institute</title>
+    <style>
+        :root {
+            --primary: #0077b6;
+            --accent: #00b4d8;
+            --bg-dark: #0f172a;
+            --text-light: #f8fafc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, var(--bg-dark));
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        h1 { font-size: 2.4rem; margin-bottom: 0.5rem; font-weight: 800; letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.15rem; color: #94a3b8; margin-bottom: 2rem; }
+        .courses {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .course-card {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .course-card:hover { transform: translateY(-4px); background: rgba(255, 255, 255, 0.2); }
+        .contact {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .container { padding: 2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to Infolab Institute</h1>
+        <p class="subtitle">We learn the following:</p>
+        <div class="courses">
+            <div class="course-card">💻 Web Development</div>
+            <div class="course-card">📊 Data Analysis</div>
+            <div class="course-card">☁️ Cloud Computing</div>
+            <div class="course-card">✨ And More...</div>
+        </div>
+        <div class="contact">
+            📍 Contact Us: Anjorin Street, Alagbado, Lagos
+        </div>
+    </div>
+</body>
+</html>
+HTML_EOF
+
+echo "🚀 Starting and enabling Apache..."
+systemctl start httpd
+systemctl enable httpd
+
+echo "✅ Setup complete! Visit http://<YOUR-SERVER-IP> to view the Infolab Institute website."
